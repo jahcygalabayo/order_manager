@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Http\Resources\V1\ProductResource;
 use App\Http\Filters\V1\ProductFilter;
 use App\Http\Requests\Api\V1\StoreProductRequest;
+use App\Http\Requests\Api\V1\ReplaceProductRequest;
 use Illuminate\Http\Request;
 
 
@@ -61,5 +62,12 @@ class ProductController extends ApiController
         $product->delete();
 
         return $this->ok('Product successfully deleted');
+    }
+
+    public function replace(ReplaceProductRequest $request, Product $product)
+    {
+        $product->update($request->mappedAttributes());
+
+        return new ProductResource($product);
     }
 }
