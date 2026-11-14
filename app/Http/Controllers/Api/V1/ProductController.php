@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Http\Resources\V1\ProductResource;
+use App\Http\Filters\V1\ProductFilter;
 use Illuminate\Http\Request;
 
 
@@ -13,15 +14,13 @@ class ProductController extends ApiController
     /**
      * Display a listing of the resource.
      */
-    public function index()
+   public function index(ProductFilter $filters)
     {
-        if ($this->include('author')) {
-            return ProductResource::collection(Product::with('author')->paginate());
-        }
-
-        return ProductResource::collection(Product::paginate());
+        // Apply the filters from the URL (?status=A, ?product=*x*, ?include=author ...)
+        return ProductResource::collection(
+            Product::filter($filters)->paginate()
+        );
     }
-
     /**
      * Store a newly created resource in storage.
      */
