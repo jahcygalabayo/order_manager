@@ -20,6 +20,8 @@ Route::apiResource('products', ProductController::class)->only(['index', 'show']
 
 Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store']);
 
+Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store', 'destroy']);
+
 // Protected routes: the auth:api middleware rejects requests without a token
 Route::middleware('auth:api')->group(function () {
     Route::prefix('auth')->group(function () {
