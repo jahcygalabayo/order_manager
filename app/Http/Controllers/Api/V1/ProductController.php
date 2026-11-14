@@ -8,13 +8,17 @@ use App\Http\Resources\V1\ProductResource;
 use Illuminate\Http\Request;
 
 
-class ProductController extends Controller
+class ProductController extends ApiController
 {
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
+        if ($this->include('author')) {
+            return ProductResource::collection(Product::with('author')->paginate());
+        }
+
         return ProductResource::collection(Product::paginate());
     }
 
@@ -31,6 +35,10 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
+        if ($this->include('author')) {
+            return new ProductResource($product->load('author'));
+        }
+
         return new ProductResource($product);
     }
 
