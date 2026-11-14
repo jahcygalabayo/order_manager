@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Http\Resources\V1\ProductResource;
 use App\Http\Filters\V1\ProductFilter;
+use App\Http\Requests\Api\V1\StoreProductRequest;
 use Illuminate\Http\Request;
 
 
@@ -24,9 +25,12 @@ class ProductController extends ApiController
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        //
+    // mappedAttributes() converts the nested JSON into database columns
+        return new ProductResource(
+            Product::create($request->mappedAttributes())
+        );
     }
 
     /**

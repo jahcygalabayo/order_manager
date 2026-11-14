@@ -18,6 +18,8 @@ Route::apiResource('authors', AuthorsController::class)->only(['index', 'show'])
 // Products are read only: list and show
 Route::apiResource('products', ProductController::class)->only(['index', 'show']);
 
+Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store']);
+
 // Protected routes: the auth:api middleware rejects requests without a token
 Route::middleware('auth:api')->group(function () {
     Route::prefix('auth')->group(function () {
