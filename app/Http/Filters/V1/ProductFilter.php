@@ -7,6 +7,12 @@ class ProductFilter extends QueryFilter
     /**
      * Create a new class instance.
      */
+    protected array $sortable = [
+        'product',
+        'status',
+        'createdAt' => 'created_at',
+        'updatedAt' => 'updated_at',
+    ];
     public function createdAt($value)
     {
         $dates = explode(',', $value);
