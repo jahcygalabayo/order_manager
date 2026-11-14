@@ -8,6 +8,7 @@ use App\Http\Resources\V1\ProductResource;
 use App\Http\Filters\V1\ProductFilter;
 use App\Http\Requests\Api\V1\StoreProductRequest;
 use App\Http\Requests\Api\V1\ReplaceProductRequest;
+use App\Http\Requests\Api\V1\UpdateProductRequest;
 use Illuminate\Http\Request;
 
 
@@ -49,11 +50,13 @@ class ProductController extends ApiController
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateProductRequest $request, Product $product)
     {
-        //
-    }
+    // mappedAttributes() returns only the keys present in the request
+        $product->update($request->mappedAttributes());
 
+        return new ProductResource($product);
+    }
     /**
      * Remove the specified resource from storage.
      */

@@ -33,4 +33,5 @@ Route::middleware('auth:api')->group(function () {
     // Products of one user: GET /users/{user}/products (Ito ay inilabas sa auth prefix)
     Route::apiResource('users.products', UserProductsController::class)->only(['index']);
     Route::put('products/{product}', [ProductController::class, 'replace']);
+    Route::patch('products/{product}', [ProductController::class, 'update']);
 });
