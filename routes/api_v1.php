@@ -15,11 +15,7 @@ Route::prefix('auth')->group(function () {
 // Authors are read only: list and show
 Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 
-// Products are read only: list and show
-Route::apiResource('products', ProductController::class)->only(['index', 'show']);
-
-Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store']);
-
+// Products endpoints
 Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store', 'destroy']);
 
 // Protected routes: the auth:api middleware rejects requests without a token
@@ -30,8 +26,17 @@ Route::middleware('auth:api')->group(function () {
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 
-    // Products of one user: GET /users/{user}/products (Ito ay inilabas sa auth prefix)
-    Route::apiResource('users.products', UserProductsController::class)->only(['index']);
+    // Products of one user: /users/{user}/products
+    Route::apiResource('users.products', UserProductsController::class)
+        ->only(['index', 'store', 'destroy'])
+        ->scoped(); // the product must belong to the user in the URL (otherwise 404)[cite: 7, 10]
+
+    // PUT and PATCH use our own method names, so they are registered by hand
+    Route::put('users/{user}/products/{product}', [UserProductsController::class, 'replace'])
+        ->scopeBindings();
+    Route::patch('users/{user}/products/{product}', [UserProductsController::class, 'update'])
+        ->scopeBindings();
+
     Route::put('products/{product}', [ProductController::class, 'replace']);
     Route::patch('products/{product}', [ProductController::class, 'update']);
 });
