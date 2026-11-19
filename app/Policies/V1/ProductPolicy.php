@@ -4,6 +4,7 @@ namespace App\Policies\V1;
 
 use App\Models\Product;
 use App\Models\User;
+use App\Permissions\V1\Abilities;
 use Illuminate\Auth\Access\Response;
 
 class ProductPolicy
@@ -37,7 +38,17 @@ class ProductPolicy
      */
     public function update(User $user, Product $product): bool
     {
-        return $user->id === $product->user_id;
+        // Broad ability: any product
+        if ($user->tokenCan(Abilities::UpdateProduct)) {
+            return true;
+        }
+
+        // "Own" ability: only a product the user owns
+        if ($user->tokenCan(Abilities::UpdateOwnProduct)) {
+            return $user->id === $product->user_id;
+        }
+
+        return false;
     }
 
     /**
@@ -45,6 +56,16 @@ class ProductPolicy
      */
     public function delete(User $user, Product $product): bool
     {
+        // Broad ability: any product
+        if ($user->tokenCan(Abilities::DeleteProduct)) {
+            return true;
+        }
+
+        // "Own" ability: only a product the user owns
+        if ($user->tokenCan(Abilities::DeleteOwnProduct)) {
+            return $user->id === $product->user_id;
+        }
+
         return false;
     }
 
@@ -62,5 +83,16 @@ class ProductPolicy
     public function forceDelete(User $user, Product $product): bool
     {
         return false;
+    }
+
+    public function store(User $user): bool
+    {
+        return $user->tokenCan(Abilities::CreateProduct)
+            || $user->tokenCan(Abilities::CreateOwnProduct);
+    }
+
+    public function replace(User $user, Product $product): bool
+    {
+        return $user->tokenCan(Abilities::ReplaceProduct);
     }
 }
