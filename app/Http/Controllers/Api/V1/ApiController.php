@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 class ApiController extends Controller
 {
     use ApiResponses, AuthorizesRequests;
+
     public function include(string $relationship): bool
     {
         // Read the "include" query parameter (null when it is not in the URL)

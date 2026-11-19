@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\AuthorsController;
 use App\Http\Controllers\Api\V1\UserProductsController;
+use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes: no token needed
@@ -26,10 +27,15 @@ Route::middleware('auth:api')->group(function () {
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
 
+    // Users (management): list, create, show and delete use the resource routes
+    Route::apiResource('users', UserController::class)->except(['update']);
+    Route::put('users/{user}', [UserController::class, 'replace']);
+    Route::patch('users/{user}', [UserController::class, 'update']);
+
     // Products of one user: /users/{user}/products
     Route::apiResource('users.products', UserProductsController::class)
         ->only(['index', 'store', 'destroy'])
-        ->scoped(); // the product must belong to the user in the URL (otherwise 404)[cite: 7, 10]
+        ->scoped(); // the product must belong to the user in the URL (otherwise 404)
 
     // PUT and PATCH use our own method names, so they are registered by hand
     Route::put('users/{user}/products/{product}', [UserProductsController::class, 'replace'])
